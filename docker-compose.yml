@@ -1,0 +1,31 @@
+# Local production-like stack: the app on http://localhost:8000 with Postgres.
+services:
+  app:
+    build: .
+    ports: ["8000:8000"]
+    environment:
+      DATABASE_URL: postgresql://ucf:ucf@db:5432/ucf
+      SECRET_KEY: ${SECRET_KEY:-dev-secret-change-me}
+      AUTH_MODE: ${AUTH_MODE:-dev}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
+      ALLOWED_EMAIL_DOMAINS: ${ALLOWED_EMAIL_DOMAINS:-webedia-group.com}
+      ADMIN_EMAILS: ${ADMIN_EMAILS:-}
+      PUBLIC_URL: ${PUBLIC_URL:-http://localhost:8000}
+      SEED_DEMO_DATA: ${SEED_DEMO_DATA:-true}
+    depends_on:
+      db:
+        condition: service_healthy
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: ucf
+      POSTGRES_PASSWORD: ucf
+      POSTGRES_DB: ucf
+    volumes: ["pgdata:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ucf"]
+      interval: 3s
+      retries: 20
+volumes:
+  pgdata:
